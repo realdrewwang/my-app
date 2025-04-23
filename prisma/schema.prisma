@@ -1,0 +1,52 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Represents a user in the application.
+model User {
+  id        Int       @id @default(autoincrement()) /// Unique identifier for the user.
+  email     String    @unique /// User's email address, must be unique.
+  name      String?   /// Optional user name.
+  password  String    /// User's hashed password.
+  posts     Post[]    /// List of posts created by the user.
+  comments  Comment[] /// List of comments made by the user.
+  createdAt DateTime  @default(now()) /// Timestamp when the user was created.
+  updatedAt DateTime  @updatedAt /// Timestamp when the user was last updated.
+}
+
+/// Represents a blog post.
+model Post {
+  id        Int       @id @default(autoincrement()) /// Unique identifier for the post.
+  title     String    /// Title of the post.
+  content   String?   /// Content of the post (optional).
+  published Boolean   @default(false) /// Whether the post is published or a draft.
+  author    User      @relation(fields: [authorId], references: [id]) /// The user who authored the post.
+  authorId  Int       /// Foreign key linking to the User model.
+  comments  Comment[] /// List of comments on the post.
+  createdAt DateTime  @default(now()) /// Timestamp when the post was created.
+  updatedAt DateTime  @updatedAt /// Timestamp when the post was last updated.
+}
+
+/// Represents a comment on a blog post.
+model Comment {
+  id        Int      @id @default(autoincrement()) /// Unique identifier for the comment.
+  text      String   /// The content of the comment.
+  author    User     @relation(fields: [authorId], references: [id]) /// The user who wrote the comment.
+  authorId  Int      /// Foreign key linking to the User model.
+  post      Post     @relation(fields: [postId], references: [id]) /// The post the comment belongs to.
+  postId    Int      /// Foreign key linking to the Post model.
+  createdAt DateTime @default(now()) /// Timestamp when the comment was created.
+  updatedAt DateTime @updatedAt /// Timestamp when the comment was last updated.
+}
